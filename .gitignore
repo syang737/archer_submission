@@ -1,0 +1,5 @@
+data/
+*.zip
+results/
+out_*/
+__pycache__/
