@@ -17,7 +17,8 @@ locally on train/dev.
   Price: $4/$20 per MTok; cache write $5, cache read $0.20.
 - Prompt caching (Anthropic only): explicit breakpoint after few-shot+schema (shared per DB), plus top-level
   auto-caching for the tool-loop tail. Usage logs `cache_write`/`cache_read`; `providers.cost()` prices them.
-  The $5.30/dev estimate below predates caching; re-measure.
+  Measured with caching: $0.0235/question (train v1 A/B arm), so ~$2.45 per dev set and ~$25 for the EN+ZH test.
+  Output tokens are now 62% of the cost.
 - `SUBMISSION.md`: the README for the organizers. The dev-results and cost blanks are still to fill in.
 - Data: `data/en`, `data/zh` (train.json, dev.json) and `data/database/<db>/<db>.sqlite`.
 
@@ -31,6 +32,8 @@ locally on train/dev.
 - Prompt v2 (default in run.py and predict.py) adds 5 answer-convention rules from ERROR_ANALYSIS.md. Not yet
   validated. A/B it on a train sample before trusting it (train has 0 gold queries with NULL guards, which supports
   that rule; train has no stored Age columns, so the Age rule is untested there).
+- Train A/B baseline (v1, `--sample 80 --seed 0`): EX 61.3, EX_relaxed 66.2, $1.88. Only 4 of 31 misses are
+  extra columns and none come from NULL guards, so v2 has little room on train: the A/B mainly checks v2 doesn't hurt.
 
 ## Next steps
 1. Top up credits, then rerun the same predict.py command. Only failed items rerun:

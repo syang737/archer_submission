@@ -222,19 +222,24 @@ def summarize(records: list[dict]) -> dict:
     return s
 
 
-def write_summary(out_dir: Path):
+def write_summary(out_dir: Path, cfgs: dict | None = None):
     rows = []
     for f in sorted(out_dir.glob("*.jsonl")):
         recs = [json.loads(l) for l in f.open(encoding="utf-8")]
         model, lang, split = f.stem.split("__")[:3]
-        rows.append({"model": model, "lang": lang, "split": split, **summarize(recs)})
+        s = summarize(recs)
+        usage = {"in": s.get("tok_in", 0), "out": s.get("tok_out", 0),
+                 "cache_write": s.get("tok_cache_write", 0), "cache_read": s.get("tok_cache_read", 0)}
+        s["cost_usd"] = round(providers.cost(usage, (cfgs or {}).get(model, {})), 4)
+        rows.append({"model": model, "lang": lang, "split": split, **s})
     (out_dir / "summary.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
     pct =lambda v: "—" if v is None else f"{100 * v:.1f}"
-    hdr = ["model", "lang", "split", "n", "VA", "EX", "EX_relaxed"] + [f"EX[{t}]" for t in TAGS] + ["tok_in", "tok_out"]
+    hdr = ["model", "lang", "split", "n", "VA", "EX", "EX_relaxed"] + [f"EX[{t}]" for t in TAGS] + ["tok_in", "tok_out", "cache_rd", "cache_wr", "cost"]
     lines = ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
     for r in rows:
         cells = [r["model"], r["lang"], r["split"], str(r.get("n", 0))]
-        cells += [pct(r.get(k)) for k in hdr[4:-2]] + [f"{r.get('tok_in', 0):,}", f"{r.get('tok_out', 0):,}"]
+        cells += [pct(r.get(k)) for k in hdr[4:-5]] + [f"{r.get(k, 0):,}" for k in
+                  ("tok_in", "tok_out", "tok_cache_read", "tok_cache_write")] + [f"${r.get('cost_usd', 0):.2f}"]
         lines.append("| " + " | ".join(cells) + " |")
     md = "\n".join(lines)
     (out_dir / "summary.md").write_text(md + "\n", encoding="utf-8")
@@ -325,7 +330,7 @@ def main():
                         if n_done % 25 == 0 or n_done == len(todo):
                             print(f"  {n_done}/{len(todo)}  running EX {100 * n_ok / n_done:.1f}%", flush=True)
 
-    print("\n" + write_summary(out_dir))
+    print("\n" + write_summary(out_dir, cfgs))
     print(f"\nresults: {out_dir}")
 
 
