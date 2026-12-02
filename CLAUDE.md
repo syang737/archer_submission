@@ -42,10 +42,10 @@ locally on train/dev.
   26 gains, 0 losses. Fixed: columns 11/13, shape 4/4, age 6/6, NULL 2/7 (the model still adds `WHERE GNPOld IS NOT
   NULL`). Dev informed v2, so treat 75 as optimistic; stop tuning on dev.
 
+- ZH dev v2 (out_zh_dev_v2): EX 76.9, EX_relaxed 76.9, $2.60. SUBMISSION.md is complete.
+
 ## Next steps
-1. Run ZH dev: `python predict.py --input data/zh/dev.json --db-root data/database --train data/zh/train.json --output out_zh_dev_v2`
-2. Fill the ZH row and the test-cost line in SUBMISSION.md. ~$0.025/question, so ~$26 for EN+ZH test.
-3. Zip the submission and and email archer.benchmark@gmail.com (API-based track). They may ask for an
+1. Zip the submission (archer_submission.zip: code + models.json + SUBMISSION.md as README.md) and email archer.benchmark@gmail.com (API-based track). They may ask for an
    API key: give them a dedicated key with a spend cap. The test set is ~524 questions/language. Limit: 3–4 submissions per 2 months.
 
 ## API key

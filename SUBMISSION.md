@@ -33,7 +33,8 @@ checked on a held-out train sample: +6.2 EX). The dev numbers are therefore opti
 | lang | EX | EX_relaxed | cost |
 |---|---|---|---|
 | en dev (104) | 75.0 | 75.0 | $2.58 |
-| zh dev (104) | __ | __ | $__ |
+| zh dev (104) | 76.9 | 76.9 | $2.60 |
 
 ## Estimated test cost
-About 5× dev per language: **$__ total** for EN + ZH (Opus 5.5 at $4 / $20 per million input/output tokens). Wall time is about __ min per language with 8 workers.
+About $0.025 per question with prompt caching (measured on dev), so roughly **$26 total** for EN + ZH
+(~524 questions per language) with Opus 5.5 at $4 / $20 per million input/output tokens. Use a key with a spend cap.
