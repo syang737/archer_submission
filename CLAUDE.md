@@ -38,16 +38,15 @@ locally on train/dev.
   hypothetical rules. The loss was the NULL rule: ORDER BY stamina ASC LIMIT 1 picked a NULL row, and gold excludes
   NULLs there. v2 now carries that exception (edited after the A/B). 6-vs-1 is p≈0.13, so not conclusive alone.
 
+- EN dev v2 (full 104, out_en_dev_v2): EX 75.0, EX_relaxed 75.0, $2.58. On the 93 also run by v1: 47 → 73,
+  26 gains, 0 losses. Fixed: columns 11/13, shape 4/4, age 6/6, NULL 2/7 (the model still adds `WHERE GNPOld IS NOT
+  NULL`). Dev informed v2, so treat 75 as optimistic; stop tuning on dev.
+
 ## Next steps
-1. Top up credits, then rerun the same predict.py command. Only failed items rerun:
-   `python predict.py --input data/en/dev.json --db-root data/database --train data/en/train.json --output out_en_dev`
-2. Run ZH dev (same command with zh paths, `--output out_zh_dev`).
-3. Error analysis on log.jsonl: split misses into column-selection vs commonsense vs reasoning. The 14-pt
-   EX/EX_relaxed gap suggests column conventions are the main lever. Avoid overfitting the prompt to dev.
-4. Optionally compare cheaper configs with run.py (direct vs agent) before locking the config.
-5. Fill in SUBMISSION.md, zip it, and email archer.benchmark@gmail.com (API-based track). They may ask for an
-   API key: give them a dedicated key with a spend cap. The test set is ~524 questions/language, about 5×
-   dev ≈ $55 for EN+ZH. Limit: 3–4 submissions per 2 months.
+1. Run ZH dev: `python predict.py --input data/zh/dev.json --db-root data/database --train data/zh/train.json --output out_zh_dev_v2`
+2. Fill the ZH row and the test-cost line in SUBMISSION.md. ~$0.025/question, so ~$26 for EN+ZH test.
+3. Zip the submission and and email archer.benchmark@gmail.com (API-based track). They may ask for an
+   API key: give them a dedicated key with a spend cap. The test set is ~524 questions/language. Limit: 3–4 submissions per 2 months.
 
 ## API key
 Put the benchmark key in `ARCHER_ANTHROPIC_API_KEY` (checked first), not `ANTHROPIC_API_KEY`. Claude Code

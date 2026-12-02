@@ -27,9 +27,12 @@ python predict.py --input zh_test.json --db-root database/ --train zh_data/train
 - **Self-check:** if the input contains gold `query` fields, the script also prints execution accuracy (EX).
 
 ## Development-set results
+The answer-convention rules in the system prompt came from an error analysis of an earlier EN dev run (and were
+checked on a held-out train sample: +6.2 EX). The dev numbers are therefore optimistic, not a held-out estimate.
+
 | lang | EX | EX_relaxed | cost |
 |---|---|---|---|
-| en dev (104) | __ | __ | $__ |
+| en dev (104) | 75.0 | 75.0 | $2.58 |
 | zh dev (104) | __ | __ | $__ |
 
 ## Estimated test cost
