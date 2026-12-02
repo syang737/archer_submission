@@ -22,6 +22,8 @@ Re-running with the same `--out` resumes and skips questions that already have r
 | `--hints` | include the dataset's `commonsense_knowledge` note (prior work reports both settings) |
 | `--fewshot k` | k gold examples from *other* databases, which teaches Archer's answer conventions |
 | `--sample-rows` | sample rows per table in the schema prompt (default 3) |
+| `--prompt v1` / `v2` | system prompt version; v2 adds the answer conventions in ERROR_ANALYSIS.md (default) |
+| `--sample N --seed S` | fixed random subset, e.g. a train validation set for prompt A/B tests |
 
 ## Metrics
 - **VA**: the predicted SQL executes.

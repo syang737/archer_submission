@@ -28,6 +28,10 @@ locally on train/dev.
   full dev set. Prior dev references: o1 ~38%, GPT-OSS-120B 28–35%. Best blind-test score: 54.96% (OraPlan-SQL).
 - Fixed: Windows UTF-8 file I/O, and errored items now count as invalid.
 
+- Prompt v2 (default in run.py and predict.py) adds 5 answer-convention rules from ERROR_ANALYSIS.md. Not yet
+  validated. A/B it on a train sample before trusting it (train has 0 gold queries with NULL guards, which supports
+  that rule; train has no stored Age columns, so the Age rule is untested there).
+
 ## Next steps
 1. Top up credits, then rerun the same predict.py command. Only failed items rerun:
    `python predict.py --input data/en/dev.json --db-root data/database --train data/en/train.json --output out_en_dev`

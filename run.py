@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
 import threading
 import time
@@ -22,7 +23,7 @@ sys.path.insert(0, str(HERE))  # works under `python -I` too
 import evaluation as ev  # noqa: E402
 import providers  # noqa: E402
 
-SYSTEM = """You are an expert data analyst who writes SQLite queries.
+SYSTEM_V1 = """You are an expert data analyst who writes SQLite queries.
 
 You will get a SQLite database schema (with a few sample rows per table) and a question. \
 Questions often need arithmetic, commonsense knowledge (unit conversions, how ages or profits are computed, etc.), \
@@ -37,6 +38,25 @@ Rules:
 - If the current date/year is needed, use SQLite's date('now') / strftime('%Y','now').
 - Questions may be in English or Chinese; the database content is in English. Match literal values to the data as stored.
 End your reply with the final query in a ```sql code block."""
+
+# v2: answer conventions from the EN dev error analysis (ERROR_ANALYSIS.md). Validate on train before trusting.
+SYSTEM_V2 = SYSTEM_V1.replace("""- Return the columns the question asks for, in the order it mentions them. Include identifying columns \
+(e.g. a name) when the question asks "which"/"who" or asks to list entities.
+""", """\
+- Return exactly the columns the question asks for, in the order it mentions them, and nothing else. \
+For "which"/"who" questions return the identifying column (e.g. the name) unless other values are \
+requested. Do not add the value used to rank, filter or compute the answer (for "which product is the most \
+expensive?" return just the product name, not its price). Return a computed value only when the question asks for it.
+- When the question asks for several things at once (e.g. the highest and the lowest, each with a count), \
+return a single row with one column per requested item.
+- Do not add NULL or zero guards (IS NOT NULL, > 0, NULLIF, ...) that the question does not ask for; \
+SQLite aggregates already skip NULLs.
+- Age columns hold the age today. Birth year = current year - Age; age in year Y = Age - (current year - Y).
+- For hypotheticals ("if X were Y"), change only the affected rows and keep every other row and condition \
+of the question as it is.
+""")
+
+SYSTEMS = {"v1": SYSTEM_V1, "v2": SYSTEM_V2}
 
 AGENT_ADDENDUM = """
 
@@ -149,7 +169,7 @@ def format_tool_result(db_path, sql):
 def generate(client, item, db_path, args, fewshot) -> dict:
     if isinstance(client, providers.Oracle):
         return {"pred": item["query"], "raw": "", "usage": dict.fromkeys(providers.USAGE_KEYS, 0), "tool_calls": 0}
-    system = SYSTEM + (AGENT_ADDENDUM if args.mode == "agent" else "")
+    system = SYSTEMS[getattr(args, "prompt", "v2")] + (AGENT_ADDENDUM if args.mode == "agent" else "")
     state = client.start(system, user_prompt(item, db_path, fewshot, args.hints, args.sample_rows))
     usage = dict.fromkeys(providers.USAGE_KEYS, 0)
     last_tool_sql, n_calls, text = None, 0, ""
@@ -242,6 +262,9 @@ def main():
     ap.add_argument("--sample-rows", type=int, default=3)
     ap.add_argument("--max-turns", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="only the first N questions (smoke test)")
+    ap.add_argument("--sample", type=int, default=0, help="random N questions (fixed --seed), e.g. a train validation set")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--prompt", choices=sorted(SYSTEMS), default="v2", help="system prompt version")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", type=Path, default=None, help="results dir (re-use to resume)")
     args = ap.parse_args()
@@ -249,7 +272,7 @@ def main():
     cfgs = json.loads(args.models_file.read_text(encoding="utf-8")) if args.models_file.exists() else {}
     cfgs.setdefault("oracle", {"provider": "oracle"})
     names = list(cfgs) if args.models == "all" else [m.strip() for m in args.models.split(",")]
-    tag = f"{args.mode}{'-hints' if args.hints else ''}{f'-fs{args.fewshot}' if args.fewshot else ''}"
+    tag = f"{args.prompt}-{args.mode}{'-hints' if args.hints else ''}{f'-fs{args.fewshot}' if args.fewshot else ''}"
     out_dir = args.out or HERE / "results" / tag
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "config.json").write_text(json.dumps({k: str(v) for k, v in vars(args).items()}, indent=2),
@@ -263,12 +286,14 @@ def main():
         client = providers.build(cfgs[name])
         for lang in args.lang.split(","):
             for split in args.split.split(","):
-                items = json.load(find_data(args.data_root, lang, split).open(encoding="utf-8"))
+                items = list(enumerate(json.load(find_data(args.data_root, lang, split).open(encoding="utf-8"))))
+                if args.sample:  # same indices for every model/prompt with the same seed
+                    items = sorted(random.Random(args.seed).sample(items, min(args.sample, len(items))), key=lambda x: x[0])
                 if args.limit:
                     items = items[:args.limit]
                 path = out_dir / f"{name}__{lang}__{split}.jsonl"
                 done = {json.loads(l)["idx"] for l in path.open(encoding="utf-8")} if path.exists() else set()
-                todo = [(i, it) for i, it in enumerate(items) if i not in done]
+                todo = [(i, it) for i, it in items if i not in done]
                 print(f"[{name} {lang} {split}] {len(items)} questions, {len(todo)} to run", flush=True)
                 lock = threading.Lock()
 

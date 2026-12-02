@@ -29,6 +29,7 @@ FALLBACK_SQL = "SELECT 1"
 class Settings:  # the submitted configuration
     model = "opus-5.5"
     mode = "agent"
+    prompt = "v2"       # run.SYSTEMS key; v2 = answer conventions from ERROR_ANALYSIS.md
     hints = True        # uses commonsense_knowledge only if the input item has it
     fewshot = 3
     sample_rows = 3
@@ -49,10 +50,11 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--model", default=Settings.model, help="name in models.json (default: the submitted model)")
+    ap.add_argument("--prompt", default=Settings.prompt, choices=sorted(run.SYSTEMS))
     args = ap.parse_args()
 
     S = Settings()
-    S.model = args.model
+    S.model, S.prompt = args.model, args.prompt
     cfgs = json.loads((HERE / "models.json").read_text(encoding="utf-8"))
     cfgs.setdefault("oracle", {"provider": "oracle"})
     cfg = cfgs[S.model]
