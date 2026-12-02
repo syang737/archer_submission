@@ -34,6 +34,9 @@ locally on train/dev.
   that rule; train has no stored Age columns, so the Age rule is untested there).
 - Train A/B baseline (v1, `--sample 80 --seed 0`): EX 61.3, EX_relaxed 66.2, $1.88. Only 4 of 31 misses are
   extra columns and none come from NULL guards, so v2 has little room on train: the A/B mainly checks v2 doesn't hurt.
+- Train A/B v2: EX 67.5 (+6.2), $1.95. 6 gains / 1 loss, same 80 questions. 4 gains trace to the column and
+  hypothetical rules. The loss was the NULL rule: ORDER BY stamina ASC LIMIT 1 picked a NULL row, and gold excludes
+  NULLs there. v2 now carries that exception (edited after the A/B). 6-vs-1 is p≈0.13, so not conclusive alone.
 
 ## Next steps
 1. Top up credits, then rerun the same predict.py command. Only failed items rerun:

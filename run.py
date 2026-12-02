@@ -49,8 +49,9 @@ requested. Do not add the value used to rank, filter or compute the answer (for 
 expensive?" return just the product name, not its price). Return a computed value only when the question asks for it.
 - When the question asks for several things at once (e.g. the highest and the lowest, each with a count), \
 return a single row with one column per requested item.
-- Do not add NULL or zero guards (IS NOT NULL, > 0, NULLIF, ...) that the question does not ask for; \
-SQLite aggregates already skip NULLs.
+- Do not add NULL or zero guards (IS NOT NULL, > 0, NULLIF, ...) to aggregates or comparisons; SQLite \
+aggregates and comparisons already skip NULLs. Exception: ORDER BY ... ASC sorts NULLs first in SQLite, so when \
+picking the lowest value with ORDER BY ... LIMIT, exclude NULLs in that column.
 - Age columns hold the age today. Birth year = current year - Age; age in year Y = Age - (current year - Y).
 - For hypotheticals ("if X were Y"), change only the affected rows and keep every other row and condition \
 of the question as it is.
