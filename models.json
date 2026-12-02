@@ -1,0 +1,70 @@
+{
+  "opus-5.5": {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "price_in": 4.0,
+    "price_out": 20.0,
+    "price_cache_write": 5.0,
+    "price_cache_read": 0.2,
+    "extra": {
+      "thinking": {
+        "type": "adaptive"
+      },
+      "output_config": {
+        "effort": "high"
+      }
+    }
+  },
+  "sonnet-5.5": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 32000,
+    "price_in": 2.0,
+    "price_out": 10.0,
+    "price_cache_write": 2.5,
+    "price_cache_read": 0.1,
+    "extra": {
+      "thinking": {
+        "type": "adaptive"
+      }
+    }
+  },
+  "haiku-5.5": {
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "max_tokens": 16000
+  },
+  "gpt": {
+    "provider": "openai",
+    "model": "REPLACE-with-current-openai-model-id",
+    "max_tokens": 16000,
+    "extra": {
+      "reasoning_effort": "high"
+    }
+  },
+  "gemini": {
+    "provider": "openai",
+    "model": "REPLACE-with-current-gemini-model-id",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "api_key_env": "GEMINI_API_KEY",
+    "max_tokens_param": "max_tokens",
+    "max_tokens": 16000
+  },
+  "openrouter-example": {
+    "provider": "openai",
+    "model": "REPLACE/model-id",
+    "base_url": "https://openrouter.ai/api/v1",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "max_tokens_param": "max_tokens",
+    "max_tokens": 16000
+  },
+  "local-vllm-example": {
+    "provider": "openai",
+    "model": "REPLACE",
+    "base_url": "http://localhost:8000/v1",
+    "api_key_env": "VLLM_API_KEY",
+    "max_tokens_param": "max_tokens",
+    "max_tokens": 8000
+  }
+}
